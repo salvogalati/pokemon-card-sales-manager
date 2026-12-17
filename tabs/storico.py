@@ -2,6 +2,8 @@ from datetime import datetime
 import os
 
 import pandas as pd
+from openpyxl import load_workbook
+from openpyxl.styles import Font
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtSql import QSqlQuery, QSqlTableModel
@@ -196,6 +198,29 @@ class StoricoTabController:
 
             if extension == ".xlsx":
                 df.to_excel(file_path, index=False)
+                wb = load_workbook(file_path)
+                ws = wb.active
+
+                # Riga dopo l'ultima riga di dati
+                info_row = ws.max_row + 2
+
+                # Informazioni
+                totale_righe = len(df)
+                totale_speso = df["Prezzo Vendita"].sum()
+
+                ws.cell(info_row, 1, f"Vendite totali: {totale_righe}")
+                ws.cell(info_row + 1, 1, f"Totale: {totale_speso:.2f} €")
+
+                # Grassetto
+                ws.cell(info_row, 1).font = Font(bold=True)
+                ws.cell(info_row + 1, 1).font = Font(bold=True)
+
+                for column in ws.columns:
+                    header = column[0].value
+                    if header is not None:
+                        ws.column_dimensions[column[0].column_letter].width = len(str(header)) + 2
+
+                wb.save(file_path)
             else:
                 df.to_csv(file_path, index=False, encoding="utf-8-sig")
 
